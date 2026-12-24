@@ -1,6 +1,13 @@
-# Drag and Drop Grid Custom View
+# Drag and Drop Grid View
 
-> This is a fork of [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom-Grid-View) by [@zsarnett](https://github.com/sponsors/zsarnett), who created this view and archived it in December 2022. The fork fixes bugs, the way you use the view is the same.
+A dashboard view for Home Assistant. Drag cards to any place in a grid and change their size.
+
+This is a fork of [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom-Grid-View), which was archived in December 2022. It fixes bugs in the original version 0.0.4. Your existing `custom:grid-dnd` dashboards keep working.
+
+* [Install](#install)
+* [Update from the original version](#update-from-the-original-version)
+* [Use the view](#use-the-view)
+* [Known issues](#known-issues)
 
 ## Changes in 0.0.5
 
@@ -11,88 +18,128 @@
 * Cards of different heights no longer overlap on smaller screens
 * New cards go to a free place and do not move the others
 
-## Arrange cards
+## Install
 
-1. Open the dashboard in a window that is at least 1200 pixels wide. If you save on a smaller screen, the smaller layout replaces your saved layout.
-2. Choose **Edit dashboard** and drag the cards.
-3. Select **Save Layout** at the top of the view, then **Done**.
+Do you already use the original version? Then follow [Update from the original version](#update-from-the-original-version) instead.
 
-## Installation
-### Installation with `hacs`
+### With the Marketplace (recommended)
 
-1. Make sure the [HACS](https://github.com/custom-components/hacs) component is installed and working.
-2. Add https://github.com/avviano/Custom-Grid-View as a custom repository
-3. Add the configuration to your `ui-lovelace.yaml`
+The Marketplace is part of Home Assistant 2026.11 and newer. To add a project from a link, it needs a connected GitHub account. Home Assistant asks you to connect one if needed.
 
-   ```yaml
-   resources:
-     - url: /hacsfiles/Custom-Grid-View/grid-view.js
-       type: module
-   ```
+1. Go to **Settings** > **Marketplace**.
+2. Select **Add from link** in the upper-right corner.
+3. Under **GitHub link**, enter `https://github.com/avviano/Custom-Grid-View` and select **Add**. If you are asked for a type, choose **Dashboard**.
+4. Open the project, select **Install**, and select **Install** again.
+5. Reload your browser.
 
-4. Refresh home-assistant.  
+The Marketplace adds the dashboard resource for you and shows when an update is available.
 
-### Manual Installation
+Home Assistant 2026.10 and older have no Marketplace. Use the manual installation below, or add the same link as a custom repository of the type **Dashboard** if you have HACS.
 
-1. Download the `grid-view.js` file [Custom Drag and Drop Grid View](https://github.com/avviano/Custom-Grid-View/releases)
-2. Place the file in your `config/www` folder
-3. Add a resource to your Lovelace Dashboard
+### Manually
 
-   ```yaml
-   title: Home
-   resources:
-     - url: /local/grid-view.js
-       type: module
-   ``` 
+1. Download `grid-view.js` from the [latest release](https://github.com/avviano/Custom-Grid-View/releases/latest).
+2. Copy the file to the `www` folder in your Home Assistant configuration folder. If you had to create the `www` folder, restart Home Assistant.
+3. Go to **Settings** > **Dashboards**, open the three dots menu, and select **Resources**.
+4. Add the resource `/local/grid-view.js?v=0.0.5` with the type **JavaScript module**.
+5. Reload your browser.
 
-## How to use
+### Resources in YAML
 
-To change the view to use Drag and Drop Grid, update the Lovelace YAML for that view and add
+If you manage your dashboard resources in YAML, add the resource yourself:
 
 ```yaml
-type: custom:grid-dnd
+resources:
+  # Installed with the Marketplace
+  - url: /local/community/Custom-Grid-View/grid-view.js?v=0.0.5
+    type: module
 ```
 
-### Example
+For a manual installation, use `/local/grid-view.js?v=0.0.5`.
+
+## Update from the original version
+
+Your layouts are saved in your dashboards, not in this project. They stay when you replace the original version. Still, make a backup of Home Assistant first.
+
+Not sure how you installed it? Go to **Settings** > **Dashboards**, open the three dots menu, select **Resources**, and look for `grid-view.js`:
+
+| Resource | Installed with | Follow |
+|---|---|---|
+| `/local/community/Custom-Grid-View/grid-view.js` or `/hacsfiles/Custom-Grid-View/grid-view.js` | Marketplace or HACS | [Option A](#option-a-installed-with-the-marketplace-or-hacs) |
+| `/local/grid-view.js` | Copied by hand | [Option B](#option-b-copied-by-hand) |
+
+### Option A: installed with the Marketplace or HACS
+
+The original and this fork use the same folder, so uninstall the original first.
+
+1. Go to **Settings** > **Marketplace** > **Installed** and open the original project from `zsarnett`.
+2. Open the three dots menu, select **Uninstall**, and confirm. Your dashboards show an error until you finish the next step. Do not edit them in the meantime.
+3. Install this fork [with the Marketplace](#with-the-marketplace-recommended).
+
+### Option B: copied by hand
+
+You can switch to the Marketplace or replace the file.
+
+**Switch to the Marketplace (recommended, you get updates)**
+
+1. Install this fork [with the Marketplace](#with-the-marketplace-recommended).
+2. Go to **Settings** > **Dashboards**, open the three dots menu, and select **Resources**.
+3. Delete the old resource `/local/grid-view.js`. Keep the one with `/community/` in its path.
+4. Reload your browser. When everything works, you can delete the old file from your `www` folder.
+
+**Replace the file**
+
+1. Download `grid-view.js` from the [latest release](https://github.com/avviano/Custom-Grid-View/releases/latest) and overwrite the file in your `www` folder.
+2. Change the resource to `/local/grid-view.js?v=0.0.5`. Without a new address, browsers can keep the old file for weeks.
+3. Reload your browser.
+
+### After the update
+
+* Check that `grid-view.js` is in the list of resources only once.
+* If your phone still shows the old version, close the Home Assistant app completely and open it again. If that does not help, reset the frontend cache in the app settings.
+* Cards that never had a saved position can move. Arrange them once and save the layout.
+
+## Use the view
+
+### Change a view to the grid
+
+Try it with a copy of your view first.
+
+1. Open your dashboard, select **Edit dashboard**, and open the settings of the view.
+2. Open the three dots menu and select **Edit in YAML**.
+3. Set the type of the view and save:
+
+   ```yaml
+   type: custom:grid-dnd
+   ```
+
+Example of a new view:
 
 ```yaml
-path: default_view
-type: 'custom:grid-dnd'
 title: Home
+path: home
+type: custom:grid-dnd
 cards: []
 ```
 
-> :warning: **I recommend copying your view and modifying the copy instead of modifying your existing dashboard**
+### Arrange cards
 
-> :warning: **Users using YAML mode only will not have a good time :)**
+1. Open the dashboard in a window that is at least 1200 pixels wide. If you save on a smaller screen, the smaller layout replaces your saved layout.
+2. Select **Edit dashboard**.
+3. Drag cards to move them. Drag the lower-right corner of a card to change its size.
+4. Select **Save Layout** at the top of the view, then **Done**.
 
-### Notes
+The view adds a `layout` with the positions to your view, and a `layout` with a key to every card. Keep these entries when you edit the YAML, otherwise cards lose their place.
 
-* This is not the finished version
-* This version is not the best version
-* This view is bound to change and have breaking changes
-* This will add a large amount of YAML to your view. `layout: {}`
-* This will add a key to every card.
-* Again its not perfect and I will try to update this version as I find better ways.
-
-
-* I have built the everything that this code is using. ie. Lit-Grid-Layout
-   * This means I have complete control over the changes which is good
-   * This also means it may not be the best yet. I am still learning even after 2 years of working with Home Assistant. I will try to perfect the code as you all and myself test this view
- 
-
-
-** PLEASE BE PATIENT WITH ME ON THIS :smile: **
-
-Add any bugs that you find as issues in this repo. 
-
-THANK YOU!
-
-Consider Sponsoring me as this helps me find the time to develop this! Thank you: https://github.com/sponsors/zsarnett
-
-
-Known Issues:
+## Known issues
 
 * You can not have empty space above a card
-* Sometimes the place holder isn't aligned correctly
-* Some Cards do not support resizing
+* The placeholder is not always aligned correctly while you drag
+* Some cards do not support resizing
+* The grid is made for dashboards that you edit in Home Assistant. Dashboards in YAML mode can not save a layout.
+
+Did you find another bug? [Open an issue](https://github.com/avviano/Custom-Grid-View/issues) and include your Home Assistant version and browser.
+
+## Credits
+
+[Zack Barett (@zsarnett)](https://github.com/zsarnett) created this view and the grid behind it, [Lit-Grid-Layout](https://github.com/zsarnett/Lit-Grid-Layout). If you like the view, you can [sponsor him](https://github.com/sponsors/zsarnett). The project uses the license of the original, see [LICENSE](LICENSE).
