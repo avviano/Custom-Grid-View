@@ -21,12 +21,12 @@ import {
   PropertyValues,
   TemplateResult,
 } from 'lit-element';
-import 'lit-grid-layout';
 import { classMap } from 'lit-html/directives/class-map';
 import { v4 as uuidv4 } from 'uuid';
-import { nextRender, replaceView } from './functions';
+import { replaceView } from './functions';
 import './hui-grid-card-options';
 import { HuiGridCardOptions } from './hui-grid-card-options';
+import './lit-grid-layout/lit-grid-layout';
 
 const mediaQueryColumns = [2, 6, 9, 12];
 
@@ -176,25 +176,21 @@ export class GridView extends LitElement {
 
     const oldLovelace = changedProperties.get('lovelace') as any | undefined;
 
+    if (changedProperties.has('lovelace')) {
+      if (this.lovelace?.editMode && !oldLovelace?.editMode) {
+        this._layoutEdit = this._layout;
+      } else if (!this.lovelace?.editMode && oldLovelace?.editMode) {
+        this._layoutEdit = undefined;
+      }
+    }
+
     if (
       (changedProperties.has('lovelace') &&
         (oldLovelace?.config !== this.lovelace?.config || oldLovelace?.editMode !== this.lovelace?.editMode)) ||
+      changedProperties.has('cards') ||
       changedProperties.has('_columns')
     ) {
-      if (!this._layout?.length) {
-        this._createLayout();
-        return;
-      }
-
-      this._createCards();
-    }
-
-    if (changedProperties.has('lovelace') && this.lovelace.editMode && !oldLovelace.editMode) {
-      this._layoutEdit = this._layout;
-    }
-
-    if (changedProperties.has('lovelace') && !this.lovelace.editMode && oldLovelace.editMode) {
-      this._layout = (this._config as any).layout;
+      this._createLayout();
     }
   }
 
@@ -220,81 +216,59 @@ export class GridView extends LitElement {
     this.lovelace.saveConfig(replaceView(this.lovelace!.config, this.index!, newConfig));
   }
 
+  // Create the layout in the order of the cards. Items are matched by key, the order of the saved layout can differ.
   private async _createLayout(): Promise<void> {
     this._createColumnsIteration++;
     const iteration = this._createColumnsIteration;
 
-    if (this._layout?.length) {
+    const cardConfigs = this._config?.cards || [];
+
+    if (cardConfigs.length !== this.cards.length) {
+      // The cards do not belong to the current config yet, we will be updated again
       return;
     }
 
-    const newLayout: Array<{
-      width: number;
-      height: number;
-      posX: number;
-      posY: number;
-      key: string;
-      minHeight: number;
-    }> = [];
-
-    let tillNextRender: Promise<unknown> | undefined;
-    let start: Date | undefined;
-
-    // Calculate the size of every card and determine in what column it should go
-    for (const [index, card] of this.cards.entries()) {
-      const cardConfig = this._config!.cards![index];
-
-      const currentLayout = (this._config as any).layout?.find(item => item.key === cardConfig.layout?.key);
-
-      if (currentLayout) {
-        newLayout.push(currentLayout);
-        continue;
-      }
-
-      console.log('not in current layout: ', cardConfig);
-
-      if (tillNextRender === undefined) {
-        // eslint-disable-next-line no-loop-func
-        tillNextRender = nextRender().then(() => {
-          tillNextRender = undefined;
-          start = undefined;
-        });
-      }
-
-      let waitProm: Promise<unknown> | undefined;
-
-      // We should work for max 16ms (60fps) before allowing a frame to render
-      if (start === undefined) {
-        // Save the time we start for this frame, no need to wait yet
-        start = new Date();
-      } else if (new Date().getTime() - start.getTime() > 16) {
-        // We are working too long, we will prevent a render, wait to allow for a render
-        waitProm = tillNextRender;
-      }
-
-      const cardSizeProm = computeCardSize(card);
-      // @ts-ignore
-      // eslint-disable-next-line no-await-in-loop
-      const [cardSize] = await Promise.all([cardSizeProm, waitProm]);
-
-      if (iteration !== this._createColumnsIteration) {
-        // An other create columns is started, abort this one
-        return;
-      }
-
-      const computedLayout = {
-        width: 3,
-        height: cardSize,
-        key: cardConfig.layout?.key,
-      };
-
-      newLayout.push({
-        ...computedLayout,
-        ...currentLayout,
-      });
+    if (this.lovelace?.editMode && cardConfigs.some(card => !card.layout?.key)) {
+      // This saves the config with the missing keys, we will be updated again
+      this._updateCardsWithID();
+      return;
     }
 
-    this._layout = newLayout;
+    const layouts: any[][] = [
+      (this.lovelace?.editMode && this._layoutEdit) || [],
+      (this._config as any)?.layout || [],
+      this._layout || [],
+    ];
+    const newLayout: any[] = [];
+
+    for (const [index, card] of this.cards.entries()) {
+      const key = cardConfigs[index].layout?.key;
+      let item: any;
+
+      for (const layout of layouts) {
+        item = item || layout.find(layoutItem => layoutItem.key === key);
+      }
+
+      if (!item) {
+        // New card, the grid places items without a position below the others
+        // eslint-disable-next-line no-await-in-loop
+        const height = await computeCardSize(card);
+
+        if (iteration !== this._createColumnsIteration) {
+          // An other create layout is started, abort this one
+          return;
+        }
+
+        item = { width: 3, height, key };
+      }
+
+      newLayout.push(item);
+    }
+
+    if (JSON.stringify(newLayout) !== JSON.stringify(this._layout)) {
+      this._layout = newLayout;
+    }
+
     this._createCards();
   }
 
@@ -359,7 +333,7 @@ export class GridView extends LitElement {
     }
     const matchColumns = this._mqls!.reduce((cols, mql) => cols + Number(mql.matches), 0);
     // Do -1 column if the menu is docked and open
-    this._columns = Math.max(1, mediaQueryColumns[matchColumns - 1]);
+    this._columns = mediaQueryColumns[matchColumns - 1] || 1;
   }
 
   static get styles(): CSSResult {
