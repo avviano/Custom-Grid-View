@@ -9,7 +9,7 @@
 * Cards keep their own place when you add or delete another card
 * The layout is no longer lost when you reload while editing and save without moving a card
 * Cards of different heights no longer overlap on smaller screens
-* New cards are placed below the others
+* New cards go to a free place and do not move the others
 
 ## Arrange cards
 
