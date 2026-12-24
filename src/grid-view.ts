@@ -305,9 +305,18 @@ export class GridView extends LitElement {
   }
 
   private async _saveView(): Promise<void> {
+    // Items that are not moved keep their layout, there are no edits when the view is opened in edit mode
+    const layout = (this._layout || (this._config as any)?.layout)?.map(
+      item => this._layoutEdit?.find(editItem => editItem.key === item.key) || item,
+    );
+
+    if (!layout) {
+      return;
+    }
+
     const viewConf: any = {
       ...this._config,
-      layout: this._layoutEdit,
+      layout,
     };
 
     await this.lovelace?.saveConfig(replaceView(this.lovelace!.config, this.index!, viewConf));
