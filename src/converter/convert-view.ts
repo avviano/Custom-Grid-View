@@ -415,12 +415,39 @@ const arrangeScreens = async (
   return { cards: cards.map(card => card.config), layout, layouts };
 };
 
+// The cards of a copy get their own keys, so that cards can be moved between both pages
+const withNewKeys = (view: any): any => {
+  const keys = new Map<string, string>();
+  const cards = (view.cards || []).map(card => {
+    if (!card.layout?.key) {
+      return card;
+    }
+    const key = uuidv4();
+    keys.set(card.layout.key, key);
+    return { ...card, layout: { ...card.layout, key } };
+  });
+  const rename = (layout: any[]): any[] =>
+    layout.filter(item => keys.has(item.key)).map(item => ({ ...item, key: keys.get(item.key) }));
+  const result = { ...view, cards };
+
+  if (view.layout) {
+    result.layout = rename(view.layout);
+  }
+  if (view.layouts) {
+    result.layouts = {};
+    Object.keys(view.layouts).forEach(columns => {
+      result.layouts[columns] = rename(view.layouts[columns]);
+    });
+  }
+  return result;
+};
+
 // Returns a new page, the given page is not changed
 export const convertView = async (hass: HomeAssistant, parent: Node, view: any, notes: Set<string>): Promise<any> => {
   const source = cleanView(view);
 
   if (source.type === GRID_TYPE) {
-    return source;
+    return withNewKeys(source);
   }
 
   const result: any = {};

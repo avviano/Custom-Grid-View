@@ -236,21 +236,25 @@ export class GridView extends LitElement {
     }
   }
 
+  // Every card needs its own key. A card that is copied and pasted brings the key of the original along.
+  private get _needsKeys(): boolean {
+    const keys = (this._config?.cards || []).map(card => card.layout?.key);
+    return keys.some((key, index) => !key || keys.indexOf(key) !== index);
+  }
+
   private _updateCardsWithID(): void {
-    if (!this._config) {
+    if (!this._needsKeys) {
       return;
     }
 
-    if (this._config.cards!.filter(card => !card.layout?.key).length === 0) {
-      return;
-    }
-
-    const cards = this._config.cards!.map(card => {
-      if (card.layout?.key) {
+    const keys = new Set<string>();
+    const cards = this._config!.cards!.map(card => {
+      const key = card.layout?.key;
+      if (key && !keys.has(key)) {
+        keys.add(key);
         return card;
       }
-      card = { ...card, layout: { key: card.layout?.key || uuidv4() } };
-      return card;
+      return { ...card, layout: { key: uuidv4() } };
     });
 
     const newConfig = { ...this._config, cards };
@@ -294,8 +298,8 @@ export class GridView extends LitElement {
       return;
     }
 
-    if (this.lovelace?.editMode && cardConfigs.some(card => !card.layout?.key)) {
-      // This saves the config with the missing keys, we will be updated again
+    if (this.lovelace?.editMode && this._needsKeys) {
+      // This saves the config with new keys, we will be updated again
       this._updateCardsWithID();
       return;
     }
