@@ -1,0 +1,21 @@
+<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><body style="margin:0"><div id=wrap></div>
+<script>window.errs=[];addEventListener('unhandledrejection',e=>errs.push('rej '+e.reason));addEventListener('error',e=>errs.push('err '+e.message));</script>
+<script type=module>
+const q=new URLSearchParams(location.search);
+await import('./'+q.get('js'));
+class C extends HTMLElement{connectedCallback(){this.innerHTML='<div style="background:#38c;height:100%">card</div>'}getCardSize(){return 3}}
+customElements.define('t-card',C);
+const n=8,cards=[...Array(n)].map((_,i)=>({type:'x',layout:{key:'k'+i}}));
+const layout=cards.map((c,i)=>({width:3,height:3,key:c.layout.key,posX:(i%4)*3,posY:Math.floor(i/4)*3}));;for(const l of layout)Object.freeze(l);Object.freeze(layout);
+const cfg={title:'a',type:'custom:grid-dnd',cards,layout};
+const el=document.createElement('grid-dnd');window.el=el;el.setConfig(cfg);
+el.hass={dockedSidebar:'docked',localize:k=>k,language:'en',translationMetadata:{translations:{}}};
+el.lovelace={config:{views:[cfg]},editMode:false,saveConfig(){}};el.index=0;el.badges=[];
+const els=cards.map(()=>document.createElement('t-card'));
+const m=q.get('m');
+if(m!=='latecards')el.cards=els;
+if(m==='hidden')wrap.style.display='none';
+wrap.append(el);
+if(m==='latecards')setTimeout(()=>el.cards=els,300);
+if(m==='hidden')setTimeout(()=>wrap.style.display='',1500);
+</script>

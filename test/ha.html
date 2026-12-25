@@ -1,0 +1,17 @@
+<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id=wrap></div>
+<script>window.errs=[];addEventListener('unhandledrejection',e=>errs.push('rej '+(e.reason&&e.reason.stack||e.reason).slice(0,300)));addEventListener('error',e=>errs.push('err '+e.message));</script>
+<script type=module>
+await import('./'+new URLSearchParams(location.search).get('js'));
+customElements.define('t-card',class extends HTMLElement{connectedCallback(){this.innerHTML='<div style="background:#38c;height:100%;color:#fff">'+this.k+'</div>'}getCardSize(){return 3}});
+const frz=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(frz);Object.freeze(o)}return o};
+const hass={dockedSidebar:'docked',localize:k=>k,language:'en',translationMetadata:{translations:{}}};
+let el,edit=new URLSearchParams(location.search).has('edit'),cfg;window.saves=0;
+const mkCards=c=>c.cards.map(x=>{const e=document.createElement('t-card');e.k=x.name;return e});
+const love=()=>({config:cfg,editMode:edit,saveConfig:async n=>{saves++;await apply(n)}});
+async function apply(n){cfg=frz(n);localStorage.cfg=JSON.stringify(cfg);el.lovelace=love();await 0;await 0;const v=cfg.views[0];el.setConfig(v);const cs=mkCards(v);el.hass=hass;el.lovelace=love();el.index=0;el.cards=cs;el.badges=[];}
+window.setEdit=async v=>{edit=v;el.lovelace=love();await el.updateComplete};
+window.save=()=>el._saveView();window.apply=apply;window.cfg=()=>cfg;
+window.pos=()=>{const g=el.shadowRoot.querySelector('lit-grid-layout');const o={};for(const i of g.shadowRoot.querySelectorAll('lit-grid-item')){const c=i.querySelector('t-card');o[c?c.k:'?'+i.key]=[i.posX,i.posY,i.width,i.height].join()}return o};
+window.rect=k=>{const g=el.shadowRoot.querySelector('lit-grid-layout');for(const i of g.shadowRoot.querySelectorAll('lit-grid-item')){const c=i.querySelector('t-card');if(c&&c.k===k){const r=i.shadowRoot.querySelector('.grid-item-wrapper').getBoundingClientRect();return [r.x,r.y,r.width,r.height]}}};
+cfg=frz(JSON.parse(localStorage.cfg));const v=cfg.views[0];el=document.createElement('grid-dnd');window.el=el;el.setConfig(v);el.hass=hass;el.lovelace=love();el.index=0;el.cards=mkCards(v);el.badges=[];wrap.append(el);window.ready=1;
+</script>
