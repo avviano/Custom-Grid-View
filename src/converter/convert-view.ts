@@ -158,7 +158,7 @@ const getSectionSize = (card: MeasuredCard): { columns: number; rows: any } => {
 };
 
 const toRows = (pixels: number): number =>
-  Math.min(MAX_ROWS, Math.max(1, Math.ceil((pixels + GRID_GAP) / (GRID_ROW + GRID_GAP) - 0.1)));
+  Math.min(MAX_ROWS, Math.max(1, Math.ceil((pixels + GRID_GAP) / (GRID_ROW + GRID_GAP))));
 
 const getContentWidth = (hass: HomeAssistant): number => {
   const sidebar = (hass as any).dockedSidebar === 'docked' ? 256 : 56;
