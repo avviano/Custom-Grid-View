@@ -300,7 +300,8 @@ export class DragGridConverter extends LitElement {
   private async _finish(url: string, config: any, page: string, notes: Set<string>): Promise<void> {
     const helpers = await (window as any).loadCardHelpers();
     await this._save(url, config);
-    // The dashboard loads the new pages first
+    // The dashboard loads the new pages first, on a slow connection this takes longer
+    await this._load(url);
     await new Promise(resolve => setTimeout(resolve, 1000));
     openPage(page);
     if (notes.size) {
