@@ -4,7 +4,6 @@
 import { mdiPlus, mdiResizeBottomRight } from '@mdi/js';
 import {
   computeCardSize,
-  computeRTL,
   fireEvent,
   HomeAssistant,
   LovelaceCard,
@@ -109,9 +108,14 @@ export class GridView extends LitElement {
       ${this.lovelace.editMode
         ? html`
             <div class="toolbar">
+              <button type="button" class="action" @click=${this._addCard}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${mdiPlus}></path></svg>
+                ${this.hass!.localize('ui.panel.lovelace.editor.edit_card.add') || 'Add card'}
+              </button>
               <button
                 type="button"
                 class=${classMap({
+                  action: true,
                   save: true,
                   unsaved: this._unsaved,
                 })}
@@ -143,19 +147,6 @@ export class GridView extends LitElement {
         .resizeDisabled=${!this.lovelace?.editMode}
         @item-changed=${this._saveLayout}
       ></lit-grid-layout>
-      ${this.lovelace?.editMode
-        ? html`
-            <mwc-fab
-              class=${classMap({
-                rtl: computeRTL(this.hass!),
-              })}
-              .title=${this.hass!.localize('ui.panel.lovelace.editor.edit_card.add')}
-              @click=${this._addCard}
-            >
-              <ha-svg-icon slot="icon" .path=${mdiPlus}></ha-svg-icon>
-            </mwc-fab>
-          `
-        : ''}
     `;
   }
 
@@ -389,20 +380,6 @@ export class GridView extends LitElement {
         text-align: center;
       }
 
-      mwc-fab {
-        position: sticky;
-        float: right;
-        right: calc(16px + env(safe-area-inset-right));
-        bottom: calc(16px + env(safe-area-inset-bottom));
-        z-index: 5;
-      }
-
-      mwc-fab.rtl {
-        float: left;
-        right: auto;
-        left: calc(16px + env(safe-area-inset-left));
-      }
-
       .toolbar {
         background-color: var(--divider-color);
         border-bottom-left-radius: var(--ha-card-border-radius, 4px);
@@ -411,7 +388,8 @@ export class GridView extends LitElement {
         padding: 8px;
         padding-inline-end: 56px;
         display: flex;
-        justify-content: flex-end;
+        justify-content: space-between;
+        gap: 8px;
       }
 
       /* The header of Home Assistant is narrower here */
@@ -421,7 +399,10 @@ export class GridView extends LitElement {
         }
       }
 
-      .save {
+      .action {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         height: 36px;
         padding: 0 16px;
         border: 2px solid currentColor;
@@ -435,11 +416,19 @@ export class GridView extends LitElement {
         cursor: pointer;
       }
 
-      .save:hover {
+      .action svg {
+        width: 20px;
+        height: 20px;
+        margin-inline-start: -4px;
+        fill: currentColor;
+        stroke: currentColor;
+      }
+
+      .action:hover {
         background: var(--divider-color);
       }
 
-      .save:focus-visible {
+      .action:focus-visible {
         outline: 2px solid var(--primary-color);
         outline-offset: 2px;
       }
