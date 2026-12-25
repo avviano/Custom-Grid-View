@@ -14,6 +14,8 @@ A drag and drop view for Home Assistant dashboards.
 * Not happy with the automatic layout? Save a separate one for your phone or tablet
 * Saved in your dashboard, no extra integration needed
 
+![Cards are moved and resized with the mouse, then the layout is saved](images/demo.gif)
+
 Based on [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom-Grid-View) by Zack Barett, which was archived in December 2022. Until version 0.0.7 this project had the same name. Your existing `custom:grid-dnd` dashboards keep working.
 
 * [Install](#install)
@@ -200,6 +202,8 @@ cards: []
 4. Select **Save Layout** in the upper-right corner of the view, then **Done**. The bar behind the button has another shade of grey as long as you have changes that are not saved.
 
 ### Phones and tablets
+
+![The same page on a computer and on a phone](images/screens.png)
 
 You do not have to do anything, smaller screens are arranged automatically. If you want a different order there, edit the dashboard on that device and save the layout. It is used for this screen size only, your main layout stays as it is.
 
