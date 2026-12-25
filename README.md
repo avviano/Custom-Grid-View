@@ -5,6 +5,7 @@ A dashboard view for Home Assistant. Drag cards to any place in a grid and chang
 This is a fork of [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom-Grid-View), which was archived in December 2022. It fixes bugs in the original version 0.0.4. Your existing `custom:grid-dnd` dashboards keep working.
 
 * [Install](#install)
+* [Get updates](#get-updates)
 * [Update from the original version](#update-from-the-original-version)
 * [Use the view](#use-the-view)
 * [Known issues](#known-issues)
@@ -64,6 +65,10 @@ resources:
 ```
 
 For a manual installation, use `/local/grid-view.js?v=0.0.6`.
+
+## Get updates
+
+New versions appear under **Settings** > **Updates**. For projects added from a link, Home Assistant checks every 48 hours and needs a connected GitHub account. To check right away, open the project in the Marketplace, open the three dots menu, and select **Refresh information**.
 
 ## Update from the original version
 
