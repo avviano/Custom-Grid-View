@@ -22,6 +22,12 @@ Based on [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom-Grid-Vie
 * [Use the view](#use-the-view)
 * [Known issues](#known-issues)
 
+## Changes in 0.1.0
+
+* **Convert to Drag Grid**: a card that makes a copy of an existing page, so you do not have to build it again
+* **Settings > Dashboards > Add dashboard** has an entry for Drag Grid. Start with an empty page, or with a copy of a dashboard
+* Badges at the top of the page are no longer as wide as the page
+
 ## Changes in 0.0.9
 
 * Saving on a phone or tablet no longer replaces your layout for wide screens. Each screen size can have its own layout
@@ -77,7 +83,7 @@ Home Assistant 2026.10 and older have no Marketplace. Use the manual installatio
 1. Download `grid-view.js` from the [latest release](https://github.com/avviano/drag-grid/releases/latest).
 2. Copy the file to the `www` folder in your Home Assistant configuration folder. If you had to create the `www` folder, restart Home Assistant.
 3. Go to **Settings** > **Dashboards**, open the three dots menu, and select **Resources**.
-4. Add the resource `/local/grid-view.js?v=0.0.9` with the type **JavaScript module**.
+4. Add the resource `/local/grid-view.js?v=0.1.0` with the type **JavaScript module**.
 5. Reload your browser.
 
 ### Resources in YAML
@@ -87,13 +93,13 @@ If you manage your dashboard resources in YAML, add the resource yourself:
 ```yaml
 resources:
   # Installed with the Marketplace
-  - url: /local/community/drag-grid/grid-view.js?v=0.0.9
+  - url: /local/community/drag-grid/grid-view.js?v=0.1.0
     type: module
 ```
 
-For a manual installation, use `/local/grid-view.js?v=0.0.9`.
+For a manual installation, use `/local/grid-view.js?v=0.1.0`.
 
-Did you install version 0.0.7 or older with the Marketplace? Then the folder keeps its old name, use `/local/community/Custom-Grid-View/grid-view.js?v=0.0.9`.
+Did you install version 0.0.7 or older with the Marketplace? Then the folder keeps its old name, use `/local/community/Custom-Grid-View/grid-view.js?v=0.1.0`.
 
 ## Get updates
 
@@ -132,7 +138,7 @@ You can switch to the Marketplace or replace the file.
 **Replace the file**
 
 1. Download `grid-view.js` from the [latest release](https://github.com/avviano/drag-grid/releases/latest) and overwrite the file in your `www` folder.
-2. Change the resource to `/local/grid-view.js?v=0.0.9`. Without a new address, browsers can keep the old file for weeks.
+2. Change the resource to `/local/grid-view.js?v=0.1.0`. Without a new address, browsers can keep the old file for weeks.
 3. Reload your browser.
 
 ### After the update
@@ -143,13 +149,30 @@ You can switch to the Marketplace or replace the file.
 
 ## Use the view
 
-### Change a view to the grid
+### Convert a page that you already have
 
-Try it with a copy of your view first.
+You get a copy that you can arrange, the original page stays as it is. This works for the Sections, Masonry, Sidebar and Panel layouts.
+
+1. Open the page and select **Edit dashboard**.
+2. Add the card **Convert to Drag Grid**. You find it with the search under **By card**.
+3. Select **Save**, then **Done**.
+4. Select **Convert this page** on the card. The copy opens after a few seconds, and the card is gone.
+
+Tablets and phones show the cards in the order of the original page. Do you want them to follow your new arrangement? Edit the copy on that device, select **Reset** and then **Save Layout**.
+
+Not included are pages and sections that Home Assistant fills automatically, and the background of a section.
+
+### Make a new dashboard
+
+1. Open **Settings > Dashboards** and select **Add dashboard**.
+2. Select **Drag Grid** under **Community dashboards** and create the dashboard.
+3. Open it, and choose an empty page or a copy of one of your dashboards.
+
+### Change a page in YAML
 
 1. Open your dashboard, select **Edit dashboard**, and open the settings of the view.
 2. Open the three dots menu and select **Edit in YAML**.
-3. Set the type of the view and save:
+3. Set the type of the view and save. This changes the page itself, so make a copy of it first.
 
    ```yaml
    type: custom:grid-dnd

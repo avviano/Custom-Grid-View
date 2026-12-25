@@ -22,6 +22,7 @@ import {
 } from 'lit-element';
 import { classMap } from 'lit-html/directives/class-map';
 import { v4 as uuidv4 } from 'uuid';
+import './converter/drag-grid-converter';
 import { replaceView } from './functions';
 import './hui-grid-card-options';
 import { HuiGridCardOptions } from './hui-grid-card-options';
@@ -164,7 +165,7 @@ export class GridView extends LitElement {
             </div>
           `
         : ''}
-      <div id="badges" style=${this.badges.length > 0 ? 'display: block' : 'display: none'}>
+      <div id="badges" style=${this.badges.length > 0 ? 'display: flex' : 'display: none'}>
         ${this.badges.map(
           badge =>
             html`
@@ -500,6 +501,10 @@ export class GridView extends LitElement {
       }
 
       #badges {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 8px;
         margin: 8px 16px;
         font-size: 85%;
         text-align: center;
