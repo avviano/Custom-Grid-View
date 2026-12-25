@@ -407,10 +407,17 @@ export class GridView extends LitElement {
         border-bottom-left-radius: var(--ha-card-border-radius, 4px);
         border-bottom-right-radius: var(--ha-card-border-radius, 4px);
         /* Ends below the Done button, the menu of the dashboard is next to it */
-        padding: 8px 56px 8px 8px;
-        padding-inline: 8px 56px;
+        padding: 8px;
+        padding-inline-end: 56px;
         display: flex;
         justify-content: flex-end;
+      }
+
+      /* The header of Home Assistant is narrower here */
+      @media (max-width: 870px) {
+        .toolbar {
+          padding-inline-end: 48px;
+        }
       }
 
       .save {
