@@ -128,7 +128,7 @@ export class GridView extends LitElement {
     return html`
       ${this.lovelace.editMode
         ? html`
-            <div class="toolbar ${classMap({ compact: this._canReset })}">
+            <div class="toolbar ${classMap({ compact: this._canReset, changed: this._isUnsaved })}">
               <button
                 type="button"
                 class="action add"
@@ -156,7 +156,7 @@ export class GridView extends LitElement {
                 class=${classMap({
                   action: true,
                   save: true,
-                  unsaved: Object.keys(this._edits).length > 0,
+                  unsaved: this._isUnsaved,
                 })}
                 @click=${this._saveView}
               >
@@ -260,6 +260,10 @@ export class GridView extends LitElement {
     const newConfig = { ...this._config, cards };
 
     this.lovelace.saveConfig(replaceView(this.lovelace!.config, this.index!, newConfig));
+  }
+
+  private get _isUnsaved(): boolean {
+    return Object.keys(this._edits).length > 0;
   }
 
   private get _addLabel(): string {
@@ -525,6 +529,27 @@ export class GridView extends LitElement {
         display: flex;
         justify-content: space-between;
         gap: 8px;
+        position: relative;
+        isolation: isolate;
+      }
+
+      /* The whole bar changes its color until the layout is saved */
+      .toolbar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: var(--primary-color);
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+
+      .toolbar.changed::before {
+        opacity: 0.45;
       }
 
       /* Keep the buttons visible, except on low screens like a phone in landscape */
