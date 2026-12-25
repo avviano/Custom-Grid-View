@@ -57,6 +57,25 @@ export const withoutConverter = (value: any): any => {
   return result;
 };
 
+// Removes the converter card, and its place in the layouts of a grid page
+export const cleanView = (view: any): any => {
+  const keys = (view.cards || []).filter(card => card?.type === CONVERTER_TYPE).map(card => card.layout?.key);
+  const result = withoutConverter(view);
+  const clean = (layout: any[]): any[] => layout.filter(item => !keys.includes(item.key));
+
+  if (view.type === GRID_TYPE && keys.length) {
+    if (result.layout) {
+      result.layout = clean(result.layout);
+    }
+    if (result.layouts) {
+      Object.keys(result.layouts).forEach(columns => {
+        result.layouts[columns] = clean(result.layouts[columns]);
+      });
+    }
+  }
+  return result;
+};
+
 export const hasConverter = (value: any): boolean => {
   if (!value || typeof value !== 'object') {
     return false;
@@ -398,7 +417,7 @@ const arrangeScreens = async (
 
 // Returns a new page, the given page is not changed
 export const convertView = async (hass: HomeAssistant, parent: Node, view: any, notes: Set<string>): Promise<any> => {
-  const source = withoutConverter(view);
+  const source = cleanView(view);
 
   if (source.type === GRID_TYPE) {
     return source;

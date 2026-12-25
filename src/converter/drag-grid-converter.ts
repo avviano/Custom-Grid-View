@@ -10,7 +10,7 @@ import {
   property,
   TemplateResult,
 } from 'lit-element';
-import { convertView, CONVERTER_TYPE, GRID_TYPE, hasConverter, isStrategy, withoutConverter } from './convert-view';
+import { cleanView, convertView, CONVERTER_TYPE, GRID_TYPE, hasConverter, isStrategy } from './convert-view';
 import { replaceLinks } from './replace-links';
 
 const DOCUMENTATION = 'https://github.com/avviano/drag-grid';
@@ -40,6 +40,9 @@ export class DragGridConverter extends LitElement {
 
   @internalProperty() private _source = '';
 
+  // The page uses the grid already, there is nothing to convert
+  @internalProperty() private _isGrid = false;
+
   @internalProperty() private _progress?: string;
 
   @internalProperty() private _error?: string;
@@ -68,7 +71,7 @@ export class DragGridConverter extends LitElement {
     return html`
       <ha-card>
         <div class="content">
-          <h2>${this._isDashboard ? 'Drag Grid' : 'Convert to Drag Grid'}</h2>
+          <h2>${this._isDashboard || this._isGrid ? 'Drag Grid' : 'Convert to Drag Grid'}</h2>
           ${this._renderContent()}
           ${this._error
             ? html`
@@ -96,15 +99,19 @@ export class DragGridConverter extends LitElement {
     if (!this._isDashboard) {
       return html`
         <p>
-          Makes a copy of this page that you can arrange with drag and drop. The page itself stays as it is, only this
-          card is removed.
+          ${this._isGrid
+            ? 'This page already uses Drag Grid. You can duplicate it, with all positions and sizes.'
+            : 'Makes a copy of this page that you can arrange with drag and drop.'}
+          The page itself stays as it is, only this card is removed.
         </p>
         ${this.preview
           ? html`
               <p class="hint">Add this card and select <b>Done</b>, then use its button.</p>
             `
           : ''}
-        <button type="button" ?disabled=${this.preview} @click=${this._convertPage}>Convert this page</button>
+        <button type="button" ?disabled=${this.preview} @click=${this._convertPage}>
+          ${this._isGrid ? 'Duplicate this page' : 'Convert this page'}
+        </button>
       `;
     }
 
@@ -129,6 +136,8 @@ export class DragGridConverter extends LitElement {
   protected firstUpdated(): void {
     if (this._isDashboard) {
       this._loadDashboards();
+    } else {
+      this._loadPage();
     }
   }
 
@@ -171,6 +180,20 @@ export class DragGridConverter extends LitElement {
     }
   }
 
+  private async _loadPage(): Promise<void> {
+    try {
+      const { views } = await this._load(this._urlPath);
+      this._isGrid = views.find(this._isOpen)?.type === GRID_TYPE;
+    } catch (err) {
+      // The button tells what is wrong
+    }
+  }
+
+  private _isOpen(view: any, index: number): boolean {
+    const page = decodeURIComponent(window.location.pathname.split('/')[2] || '0');
+    return view.path === page || String(index) === page;
+  }
+
   private _load(url: string): Promise<any> {
     return this.hass.callWS({
       type: 'lovelace/config',
@@ -207,12 +230,10 @@ export class DragGridConverter extends LitElement {
   private _convertPage(): Promise<void> {
     return this._run(async () => {
       const url = this._urlPath;
-      const page = decodeURIComponent(window.location.pathname.split('/')[2] || '0');
       const config = await this._load(url);
       const views: any[] = config.views || [];
-      const isOpen = (view: any, index: number): boolean => view.path === page || String(index) === page;
       const pages = views.map((view, index) => ({ view, index })).filter(({ view }) => hasConverter(view));
-      const { view, index } = pages.find(item => isOpen(item.view, item.index)) || pages[0] || {};
+      const { view, index } = pages.find(item => this._isOpen(item.view, item.index)) || pages[0] || {};
 
       if (!view) {
         throw new Error('Save the page first, then try again.');
@@ -220,14 +241,18 @@ export class DragGridConverter extends LitElement {
 
       const notes = new Set<string>();
       const copy = await convertView(this.hass, this.shadowRoot!, view, notes);
+      // A copy of a copy does not get a second suffix
+      const isGrid = view.type === GRID_TYPE;
+      const title = (view.title || view.path || 'Page').replace(/ \(copy( \d+)?\)$/, '');
+      const base = `${(view.path || `page-${index}`).replace(/-copy(-\d+)?$/, '')}-${isGrid ? 'copy' : 'drag-grid'}`;
       const paths = new Set(views.map(item => item.path));
-      const base = `${view.path || `page-${index}`}-drag-grid`;
-      let path = base;
-      for (let i = 2; paths.has(path); i++) {
-        path = `${base}-${i}`;
+      let number = 1;
+      while (paths.has(number > 1 ? `${base}-${number}` : base)) {
+        number++;
       }
+      const path = number > 1 ? `${base}-${number}` : base;
       copy.path = path;
-      copy.title = `${view.title || view.path || 'Page'} (Drag Grid)`;
+      copy.title = `${title} (${isGrid ? 'copy' : 'Drag Grid'}${number > 1 ? ` ${number}` : ''})`;
 
       // Cards can take a while, do not overwrite what was saved in the meantime
       const current = await this._load(url);
@@ -236,7 +261,7 @@ export class DragGridConverter extends LitElement {
       }
 
       const newViews = [...views];
-      newViews.splice(index!, 1, withoutConverter(view), copy);
+      newViews.splice(index!, 1, cleanView(view), copy);
       await this._finish(url, { ...config, views: newViews }, `/${url}/${path}`, notes);
     });
   }
@@ -377,7 +402,8 @@ const register = (list: string, entry: any): void => {
 register('customCards', {
   type: 'drag-grid-converter',
   name: 'Convert to Drag Grid',
-  description: 'Makes a copy of this page that you can arrange with drag and drop.',
+  description:
+    'Makes a copy of this page that you can arrange with drag and drop. Duplicates pages that already use Drag Grid.',
   // The button must not work in the card picker
   preview: false,
 });

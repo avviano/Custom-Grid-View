@@ -24,7 +24,7 @@ Based on [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom-Grid-Vie
 
 ## Changes in 0.1.0
 
-* **Convert to Drag Grid**: a card that makes a copy of an existing page, so you do not have to build it again
+* **Convert to Drag Grid**: a card that makes a copy of an existing page, so you do not have to build it again. It also duplicates pages that already use Drag Grid
 * **Settings > Dashboards > Add dashboard** has an entry for Drag Grid. Start with an empty page, or with a copy of a dashboard
 * Badges at the top of the page are no longer as wide as the page
 
@@ -159,6 +159,8 @@ You get a copy that you can arrange, the original page stays as it is. This work
 4. Select **Convert this page** on the card. The copy opens after a few seconds, and the card is gone.
 
 Tablets and phones show the cards in the order of the original page. Do you want them to follow your new arrangement? Edit the copy on that device, select **Reset** and then **Save Layout**.
+
+Does the page already use Drag Grid? Then the card offers **Duplicate this page**, and you get an exact copy with all positions and sizes.
 
 Not included are pages and sections that Home Assistant fills automatically, and the background of a section.
 
