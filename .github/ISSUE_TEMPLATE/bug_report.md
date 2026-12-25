@@ -10,7 +10,7 @@ Thank you for reporting a bug! With the details below it is much easier to find 
 
 **Before you report**
 
-- [ ] I use the latest release of this fork (avviano/Custom-Grid-View)
+- [ ] I use the latest release of Drag Grid (avviano/drag-grid)
 - [ ] `grid-view.js` is listed only once under Settings > Dashboards > three dots menu > Resources
 - [ ] I reloaded the browser, or closed the app completely and opened it again
 

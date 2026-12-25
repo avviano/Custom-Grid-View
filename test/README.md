@@ -1,4 +1,4 @@
-# Test kit for Custom-Grid-View
+# Test kit for Drag Grid
 
 Simulates how Home Assistant loads, edits and saves a grid view, in a real Chrome.
 

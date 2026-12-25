@@ -1,14 +1,29 @@
-# Drag and Drop Grid View
+<h1 align="center">
+<picture><!-- ha-marketplace:exclude-start -->
+<source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.png">
+<source media="(prefers-color-scheme: light)" srcset="images/logo-light.png">
+<!-- ha-marketplace:exclude-end --><img src="images/logo-neutral.png" alt="Drag Grid" width="360"></picture>
+</h1>
 
-A dashboard view for Home Assistant. Drag cards to any place in a grid and change their size.
+<p align="center">Arrange once. Fits every screen.</p>
 
-This is a fork of [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom-Grid-View), which was archived in December 2022. It fixes bugs in the original version 0.0.4. Your existing `custom:grid-dnd` dashboards keep working.
+A drag and drop view for Home Assistant dashboards.
+
+* Drag cards to any place in the grid and change their size
+* One layout for desktop, tablet and phone
+* Saved in your dashboard, no extra integration needed
+
+Based on [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom-Grid-View) by Zack Barett, which was archived in December 2022. Until version 0.0.7 this project had the same name. Your existing `custom:grid-dnd` dashboards keep working.
 
 * [Install](#install)
 * [Get updates](#get-updates)
 * [Update from the original version](#update-from-the-original-version)
 * [Use the view](#use-the-view)
 * [Known issues](#known-issues)
+
+## Changes in 0.0.8
+
+* The project is now called **Drag Grid** and has a logo. The view itself is the same as in 0.0.7, you do not have to change your dashboards.
 
 ## Changes in 0.0.7
 
@@ -43,7 +58,7 @@ The Marketplace is part of Home Assistant 2026.11 and newer. To add a project fr
 
 1. Go to **Settings** > **Marketplace**.
 2. Select **Add from link** in the upper-right corner.
-3. Under **GitHub link**, enter `https://github.com/avviano/Custom-Grid-View` and select **Add**. If you are asked for a type, choose **Dashboard**.
+3. Under **GitHub link**, enter `https://github.com/avviano/drag-grid` and select **Add**. If you are asked for a type, choose **Dashboard**.
 4. Open the project, select **Install**, and select **Install** again.
 5. Reload your browser.
 
@@ -53,10 +68,10 @@ Home Assistant 2026.10 and older have no Marketplace. Use the manual installatio
 
 ### Manually
 
-1. Download `grid-view.js` from the [latest release](https://github.com/avviano/Custom-Grid-View/releases/latest).
+1. Download `grid-view.js` from the [latest release](https://github.com/avviano/drag-grid/releases/latest).
 2. Copy the file to the `www` folder in your Home Assistant configuration folder. If you had to create the `www` folder, restart Home Assistant.
 3. Go to **Settings** > **Dashboards**, open the three dots menu, and select **Resources**.
-4. Add the resource `/local/grid-view.js?v=0.0.7` with the type **JavaScript module**.
+4. Add the resource `/local/grid-view.js?v=0.0.8` with the type **JavaScript module**.
 5. Reload your browser.
 
 ### Resources in YAML
@@ -66,11 +81,13 @@ If you manage your dashboard resources in YAML, add the resource yourself:
 ```yaml
 resources:
   # Installed with the Marketplace
-  - url: /local/community/Custom-Grid-View/grid-view.js?v=0.0.7
+  - url: /local/community/drag-grid/grid-view.js?v=0.0.8
     type: module
 ```
 
-For a manual installation, use `/local/grid-view.js?v=0.0.7`.
+For a manual installation, use `/local/grid-view.js?v=0.0.8`.
+
+Did you install version 0.0.7 or older with the Marketplace? Then the folder keeps its old name, use `/local/community/Custom-Grid-View/grid-view.js?v=0.0.8`.
 
 ## Get updates
 
@@ -89,11 +106,11 @@ Not sure how you installed it? Go to **Settings** > **Dashboards**, open the thr
 
 ### Option A: installed with the Marketplace or HACS
 
-The original and this fork use the same folder, so uninstall the original first.
+The original and Drag Grid provide the same view type, so uninstall the original first.
 
 1. Go to **Settings** > **Marketplace** > **Installed** and open the original project from `zsarnett`.
 2. Open the three dots menu, select **Uninstall**, and confirm. Your dashboards show an error until you finish the next step. Do not edit them in the meantime.
-3. Install this fork [with the Marketplace](#with-the-marketplace-recommended).
+3. Install Drag Grid [with the Marketplace](#with-the-marketplace-recommended).
 
 ### Option B: copied by hand
 
@@ -101,15 +118,15 @@ You can switch to the Marketplace or replace the file.
 
 **Switch to the Marketplace (recommended, you get updates)**
 
-1. Install this fork [with the Marketplace](#with-the-marketplace-recommended).
+1. Install Drag Grid [with the Marketplace](#with-the-marketplace-recommended).
 2. Go to **Settings** > **Dashboards**, open the three dots menu, and select **Resources**.
 3. Delete the old resource `/local/grid-view.js`. Keep the one with `/community/` in its path.
 4. Reload your browser. When everything works, you can delete the old file from your `www` folder.
 
 **Replace the file**
 
-1. Download `grid-view.js` from the [latest release](https://github.com/avviano/Custom-Grid-View/releases/latest) and overwrite the file in your `www` folder.
-2. Change the resource to `/local/grid-view.js?v=0.0.7`. Without a new address, browsers can keep the old file for weeks.
+1. Download `grid-view.js` from the [latest release](https://github.com/avviano/drag-grid/releases/latest) and overwrite the file in your `www` folder.
+2. Change the resource to `/local/grid-view.js?v=0.0.8`. Without a new address, browsers can keep the old file for weeks.
 3. Reload your browser.
 
 ### After the update
@@ -157,10 +174,10 @@ The view adds a `layout` with the positions to your view, and a `layout` with a 
 * Some cards do not support resizing
 * The grid is made for dashboards that you edit in Home Assistant. Dashboards in YAML mode can not save a layout.
 
-Did you find another bug? [Open an issue](https://github.com/avviano/Custom-Grid-View/issues/new/choose) and fill in the form. The most helpful details are your Home Assistant version, your browser or device, and the YAML of the view, including its `layout` entries. Issues are public, so remove private details first.
+Did you find another bug? [Open an issue](https://github.com/avviano/drag-grid/issues/new/choose) and fill in the form. The most helpful details are your Home Assistant version, your browser or device, and the YAML of the view, including its `layout` entries. Issues are public, so remove private details first.
 
 ## Credits
 
 [Zack Barett (@zsarnett)](https://github.com/zsarnett) created this view and the grid behind it, [Lit-Grid-Layout](https://github.com/zsarnett/Lit-Grid-Layout). If you like the view, you can [sponsor him](https://github.com/sponsors/zsarnett). The project uses the license of the original, see [LICENSE](LICENSE).
 
-This fork is maintained by [@avviano](https://github.com/avviano), with the help of [Claude](https://claude.ai) by Anthropic.
+Drag Grid is maintained by [@avviano](https://github.com/avviano), with the help of [Claude](https://claude.ai) by Anthropic.
