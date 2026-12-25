@@ -534,6 +534,13 @@ export class GridView extends LitElement {
         }
       }
 
+      /* On a phone the bar ends below the menu, with the same space on both sides */
+      @media (max-width: 599px) {
+        .toolbar {
+          padding-inline-end: 8px;
+        }
+      }
+
       .action {
         display: inline-flex;
         align-items: center;
