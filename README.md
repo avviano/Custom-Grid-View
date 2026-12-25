@@ -140,7 +140,7 @@ The view adds a `layout` with the positions to your view, and a `layout` with a 
 * Some cards do not support resizing
 * The grid is made for dashboards that you edit in Home Assistant. Dashboards in YAML mode can not save a layout.
 
-Did you find another bug? [Open an issue](https://github.com/avviano/Custom-Grid-View/issues) and include your Home Assistant version and browser.
+Did you find another bug? [Open an issue](https://github.com/avviano/Custom-Grid-View/issues/new/choose) and fill in the form. The most helpful details are your Home Assistant version, your browser or device, and the YAML of the view, including its `layout` entries. Issues are public, so remove private details first.
 
 ## Credits
 

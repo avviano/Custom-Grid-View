@@ -1,42 +1,44 @@
 ---
 name: Bug report
-about: Create a report to help us improve
+about: Something in the grid view does not work
 title: ''
 labels: bug
 assignees: ''
 ---
 
-<!-- READ THIS FIRST:
-- If you need additional help with this template please refer to https://www.home-assistant.io/help/reporting_issues/
-- Make sure you are running the latest version of Home Assistant before reporting an issue: https://github.com/home-assistant/home-assistant/releases
-- Provide as many details as possible. Do not delete any text from this template!
--->
+Thank you for reporting a bug! With the details below it is much easier to find the cause.
 
-**Checklist:**
+**Before you report**
 
-- [ ] I updated to the latest version available
-- [ ] I cleared the cache of my browser
+- [ ] I use the latest release of this fork (avviano/Custom-Grid-View)
+- [ ] `grid-view.js` is listed only once under Settings > Dashboards > three dots menu > Resources
+- [ ] I reloaded the browser, or closed the app completely and opened it again
 
-**Release with the issue:**
+**What happens, and what did you expect?**
 
-**Last working release (if known):**
 
-**Browser and Operating System:**
+**Steps to reproduce it**
 
-<!--
-Provide details about what browser (and version) you are seeing the issue in. And also which operating system this is on. If possible try to replicate the issue in other browsers and include your findings here.
--->
+1.
+2.
 
-**Description of problem:**
+**Versions**
 
-<!--
-Explain what the issue is, and how things should look/behave. If possible provide a screenshot with a description.
--->
+- Grid view:
+- Home Assistant:
+- Browser or app:
+- Device and window or screen size:
 
-**Javascript errors shown in the web inspector (if applicable):**
+**YAML of the view**
 
-```
+<!-- Open the settings of the view > three dots menu > Edit in YAML.
+Please keep all "layout" entries, they show where your cards are.
+This page is public: remove names, addresses, links and tokens first. -->
 
-```
+~~~yaml
 
-**Additional information:**
+~~~
+
+**Screenshot and browser errors (if you have them)**
+
+<!-- Check that screenshots show nothing private. -->
