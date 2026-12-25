@@ -220,6 +220,8 @@ Did you find another bug? [Open an issue](https://github.com/avviano/drag-grid/i
 
 ## Credits
 
-[Zack Barett (@zsarnett)](https://github.com/zsarnett) created this view and the grid behind it, [Lit-Grid-Layout](https://github.com/zsarnett/Lit-Grid-Layout). If you like the view, you can [sponsor him](https://github.com/sponsors/zsarnett). The project uses the license of the original, see [LICENSE](LICENSE).
+[Zack Barett (@zsarnett)](https://github.com/zsarnett) created this view and the grid behind it, [Lit-Grid-Layout](https://github.com/zsarnett/Lit-Grid-Layout). The project uses the license of the original, see [LICENSE](LICENSE).
 
 Drag Grid is maintained by [@avviano](https://github.com/avviano), with the help of [Claude](https://claude.ai) by Anthropic.
+
+Do you like Drag Grid? You can [buy me a coffee](https://buymeacoffee.com/avviano), or [sponsor Zack](https://github.com/sponsors/zsarnett) for the original work.
