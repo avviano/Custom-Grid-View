@@ -18,6 +18,8 @@ This is a fork of [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom
 * Cards of different heights no longer overlap on smaller screens
 * New cards go to a free place and do not move the others
 
+The fixes for the grid itself are also part of the original [Lit-Grid-Layout](https://github.com/zsarnett/Lit-Grid-Layout), merged by its author in [pull request #28](https://github.com/zsarnett/Lit-Grid-Layout/pull/28).
+
 ## Install
 
 Do you already use the original version? Then follow [Update from the original version](#update-from-the-original-version) instead.
