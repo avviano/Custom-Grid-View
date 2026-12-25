@@ -9,6 +9,12 @@ This is a fork of [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom
 * [Use the view](#use-the-view)
 * [Known issues](#known-issues)
 
+## Changes in 0.0.6
+
+* **Save Layout** is a real button again, below the **Done** button of Home Assistant
+* The button pulses while you have changes that are not saved
+* The place where a card will land is shown in a neutral gray that follows your theme, light or dark
+
 ## Changes in 0.0.5
 
 * The view is no longer blank on phones until you rotate them
@@ -43,7 +49,7 @@ Home Assistant 2026.10 and older have no Marketplace. Use the manual installatio
 1. Download `grid-view.js` from the [latest release](https://github.com/avviano/Custom-Grid-View/releases/latest).
 2. Copy the file to the `www` folder in your Home Assistant configuration folder. If you had to create the `www` folder, restart Home Assistant.
 3. Go to **Settings** > **Dashboards**, open the three dots menu, and select **Resources**.
-4. Add the resource `/local/grid-view.js?v=0.0.5` with the type **JavaScript module**.
+4. Add the resource `/local/grid-view.js?v=0.0.6` with the type **JavaScript module**.
 5. Reload your browser.
 
 ### Resources in YAML
@@ -53,11 +59,11 @@ If you manage your dashboard resources in YAML, add the resource yourself:
 ```yaml
 resources:
   # Installed with the Marketplace
-  - url: /local/community/Custom-Grid-View/grid-view.js?v=0.0.5
+  - url: /local/community/Custom-Grid-View/grid-view.js?v=0.0.6
     type: module
 ```
 
-For a manual installation, use `/local/grid-view.js?v=0.0.5`.
+For a manual installation, use `/local/grid-view.js?v=0.0.6`.
 
 ## Update from the original version
 
@@ -92,7 +98,7 @@ You can switch to the Marketplace or replace the file.
 **Replace the file**
 
 1. Download `grid-view.js` from the [latest release](https://github.com/avviano/Custom-Grid-View/releases/latest) and overwrite the file in your `www` folder.
-2. Change the resource to `/local/grid-view.js?v=0.0.5`. Without a new address, browsers can keep the old file for weeks.
+2. Change the resource to `/local/grid-view.js?v=0.0.6`. Without a new address, browsers can keep the old file for weeks.
 3. Reload your browser.
 
 ### After the update
@@ -129,7 +135,7 @@ cards: []
 1. Open the dashboard in a window that is at least 1200 pixels wide. If you save on a smaller screen, the smaller layout replaces your saved layout.
 2. Select **Edit dashboard**.
 3. Drag cards to move them. Drag the lower-right corner of a card to change its size.
-4. Select **Save Layout** at the top of the view, then **Done**.
+4. Select **Save Layout** in the upper-right corner of the view, then **Done**. The button pulses as long as you have changes that are not saved.
 
 The view adds a `layout` with the positions to your view, and a `layout` with a key to every card. Keep these entries when you edit the YAML, otherwise cards lose their place.
 
