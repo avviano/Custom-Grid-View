@@ -26,7 +26,7 @@ Based on [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom-Grid-Vie
 
 * **Convert to Drag Grid**: a card that makes a copy of an existing page, so you do not have to build it again. It also duplicates pages that already use Drag Grid
 * **Settings > Dashboards > Add dashboard** has an entry for Drag Grid. Start with an empty page, or with a copy of a dashboard
-* The bar with **Save Layout** changes its color as long as you have changes that are not saved
+* The bar with **Save Layout** has another shade of grey as long as you have changes that are not saved. This replaces the pulsing button
 * Badges at the top of the page are no longer as wide as the page
 * A card that you copy and paste on the same page no longer hides the original
 
@@ -196,7 +196,7 @@ cards: []
 1. Open the dashboard in a window that is at least 1200 pixels wide. This is your main layout, all smaller screens are arranged from it.
 2. Select **Edit dashboard**.
 3. Drag cards to move them. Drag the lower-right corner of a card to change its size.
-4. Select **Save Layout** in the upper-right corner of the view, then **Done**. The button pulses and the bar behind it is colored as long as you have changes that are not saved.
+4. Select **Save Layout** in the upper-right corner of the view, then **Done**. The bar behind the button has another shade of grey as long as you have changes that are not saved.
 
 ### Phones and tablets
 

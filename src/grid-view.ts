@@ -153,11 +153,7 @@ export class GridView extends LitElement {
                 : ''}
               <button
                 type="button"
-                class=${classMap({
-                  action: true,
-                  save: true,
-                  unsaved: this._isUnsaved,
-                })}
+                class="action save"
                 @click=${this._saveView}
               >
                 Save Layout
@@ -533,7 +529,7 @@ export class GridView extends LitElement {
         isolation: isolate;
       }
 
-      /* The whole bar changes its color until the layout is saved */
+      /* The whole bar has another shade of grey until the layout is saved */
       .toolbar::before {
         content: '';
         position: absolute;
@@ -543,15 +539,13 @@ export class GridView extends LitElement {
         left: 0;
         z-index: -1;
         border-radius: inherit;
-        /* A lighter shade of the header that Home Assistant shows in edit mode */
-        background: linear-gradient(rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.15)),
-          var(--app-header-edit-background-color, #455a64);
+        background: var(--primary-text-color);
         opacity: 0;
         transition: opacity 0.3s;
       }
 
       .toolbar.changed::before {
-        opacity: 1;
+        opacity: 0.16;
       }
 
       /* Keep the buttons visible, except on low screens like a phone in landscape */
@@ -584,7 +578,7 @@ export class GridView extends LitElement {
         height: 36px;
         padding: 0 16px;
         border: 2px solid currentColor;
-        border-radius: 8px;
+        border-radius: 18px;
         background: transparent;
         color: var(--primary-text-color);
         font: inherit;
@@ -592,11 +586,6 @@ export class GridView extends LitElement {
         font-weight: 500;
         white-space: nowrap;
         cursor: pointer;
-        transition: color 0.3s;
-      }
-
-      .changed .action {
-        color: var(--app-header-edit-text-color, #fff);
       }
 
       /* Three buttons, there is no room for the label on a phone */
@@ -629,22 +618,6 @@ export class GridView extends LitElement {
       .action:focus-visible {
         outline: 2px solid var(--primary-color);
         outline-offset: 2px;
-      }
-
-      .save.unsaved {
-        animation: breathe 2.4s ease-in-out infinite;
-      }
-
-      @keyframes breathe {
-        50% {
-          opacity: 0.6;
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .save.unsaved {
-          animation: none;
-        }
       }
     `;
   }

@@ -364,7 +364,7 @@ export class DragGridConverter extends LitElement {
         height: 40px;
         padding: 0 16px;
         border: 2px solid currentColor;
-        border-radius: 8px;
+        border-radius: 20px;
         background: transparent;
         color: var(--primary-text-color);
         font: inherit;

@@ -38,13 +38,13 @@ async def main(js,seeds):
           r=await pg.evaluate('k=>rect(k)',k)
           if r and r[1]+20<PHONE[1]: await drag(pg,k,0,-(r[1]-20));break
       else: await drag(pg,'c0',0,450)
-      moved=await pos();check('phone moved',moved!=auto);check('reset shown',await pg.evaluate(HAS,'.reset'));check('pulses',await pg.evaluate(HAS,'.unsaved'))
+      moved=await pos();check('phone moved',moved!=auto);check('reset shown',await pg.evaluate(HAS,'.reset'));check('bar changes',await pg.evaluate(HAS,'.changed'))
       # turning the phone or resizing keeps the unsaved change of this size apart
       await size(pg,WIDE);check('wide untouched while editing',await pos()==wide)
       await size(pg,PHONE);check('edit kept after resizing',await pos()==moved)
       await pg.evaluate(BTN,'.save');await pg.wait_for_timeout(400)
       v=await pg.evaluate(VIEW);check('main layout untouched',ismain(v));check('saved for phone only',list(v.get('layouts',{}))==['2'])
-      check('stops pulsing',not await pg.evaluate(HAS,'.unsaved'))
+      check('bar is normal again',not await pg.evaluate(HAS,'.changed'))
       await edit(False);await load();check('phone after reload',await pos()==moved)
       await size(pg,TABLET);tab=await pos()
       await size(pg,WIDE);check('wide after phone save',await pos()==wide)
@@ -60,12 +60,12 @@ async def main(js,seeds):
       await edit(True);await pg.wait_for_timeout(200);await drag(pg,'c0',0,500);await edit(False);await pg.wait_for_timeout(300);check('discarded after Done',await pos()==q)
       # reset: automatic at once, saved with Save Layout
       await edit(True);await pg.wait_for_timeout(200);await pg.evaluate(BTN,'.reset');await pg.wait_for_timeout(400);a2=await pos()
-      check('reset waits for save','layouts' in await pg.evaluate(VIEW) and await pg.evaluate(HAS,'.unsaved'));check('reset button gone',not await pg.evaluate(HAS,'.reset'))
+      check('reset waits for save','layouts' in await pg.evaluate(VIEW) and await pg.evaluate(HAS,'.changed'));check('reset button gone',not await pg.evaluate(HAS,'.reset'))
       await pg.evaluate(BTN,'.save');await pg.wait_for_timeout(300);check('reset saved','layouts' not in await pg.evaluate(VIEW));await edit(False);await load()
       check('automatic after reload',await pos()==a2)
       # reset of a change that is not saved
       await edit(True);await pg.wait_for_timeout(200);await drag(pg,'c0',0,500);await pg.evaluate(BTN,'.reset');await pg.wait_for_timeout(300)
-      check('reset of an unsaved change',await pos()==a2 and not await pg.evaluate(HAS,'.unsaved'))
+      check('reset of an unsaved change',await pos()==a2 and not await pg.evaluate(HAS,'.changed'))
       st['errs']|=set(await pg.evaluate('errs'));await c.close()
     await b.close()
   print(js,st)
