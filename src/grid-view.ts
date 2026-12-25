@@ -94,9 +94,24 @@ export class GridView extends LitElement {
 
   private _mqls?: MediaQueryList[];
 
+  private _resizeObserver?: ResizeObserver;
+
   public constructor() {
     super();
     this.addEventListener('iron-resize', (ev: Event) => ev.stopPropagation());
+  }
+
+  public connectedCallback(): void {
+    super.connectedCallback();
+    if (!this._resizeObserver) {
+      this._resizeObserver = new ResizeObserver(() => this._updateToolbarTop());
+    }
+    this._resizeObserver.observe(this);
+  }
+
+  public disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._resizeObserver?.disconnect();
   }
 
   public setConfig(config: LovelaceViewConfig): void {
@@ -347,6 +362,12 @@ export class GridView extends LitElement {
     fireEvent(this, 'll-create-card' as any);
   }
 
+  // The toolbar sticks where the view starts, this is right below the header of the dashboard
+  private _updateToolbarTop(): void {
+    const top = Math.max(0, this.getBoundingClientRect().top + window.scrollY);
+    this.style.setProperty('--grid-toolbar-top', `${top}px`);
+  }
+
   private _updateColumns(): void {
     if (!this._mqls) {
       return;
@@ -381,7 +402,8 @@ export class GridView extends LitElement {
       }
 
       .toolbar {
-        background-color: var(--divider-color);
+        /* Opaque, the cards scroll below it */
+        background: linear-gradient(var(--divider-color), var(--divider-color)), var(--primary-background-color);
         border-bottom-left-radius: var(--ha-card-border-radius, 4px);
         border-bottom-right-radius: var(--ha-card-border-radius, 4px);
         /* Ends below the Done button, the menu of the dashboard is next to it */
@@ -390,6 +412,15 @@ export class GridView extends LitElement {
         display: flex;
         justify-content: space-between;
         gap: 8px;
+      }
+
+      /* Keep the buttons visible, except on low screens like a phone in landscape */
+      @media (min-height: 500px) {
+        .toolbar {
+          position: sticky;
+          top: calc(var(--grid-toolbar-top, 0px) + 4px);
+          z-index: 6;
+        }
       }
 
       /* The header of Home Assistant is narrower here */
