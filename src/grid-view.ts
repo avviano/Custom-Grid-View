@@ -28,6 +28,15 @@ import { HuiGridCardOptions } from './hui-grid-card-options';
 import './lit-grid-layout/lit-grid-layout';
 
 const mediaQueryColumns = [2, 6, 9, 12];
+const MAX_COLUMNS = 12;
+
+interface GridItem {
+  width: number;
+  height: number;
+  posX: number;
+  posY: number;
+  key: string;
+}
 
 interface LovelaceGridCard extends LovelaceCard, HuiGridCardOptions {
   key: string;
@@ -78,17 +87,13 @@ export class GridView extends LitElement {
     [key: string]: LovelaceCard | any;
   } = {};
 
-  @internalProperty() private _unsaved = false;
-
   private _config?: LovelaceViewConfig;
 
-  private _layoutEdit?: Array<{
-    width: number;
-    height: number;
-    posX: number;
-    posY: number;
-    key: string;
-  }>;
+  // The edits that are not saved yet, for each number of columns. Null brings back the automatic layout.
+  @internalProperty() private _edits: { [columns: number]: GridItem[] | null } = {};
+
+  // The number of columns of the current layout
+  private _layoutColumns?: number;
 
   private _createColumnsIteration = 0;
 
@@ -122,17 +127,35 @@ export class GridView extends LitElement {
     return html`
       ${this.lovelace.editMode
         ? html`
-            <div class="toolbar">
-              <button type="button" class="action" @click=${this._addCard}>
+            <div class="toolbar ${classMap({ compact: this._canReset })}">
+              <button
+                type="button"
+                class="action add"
+                title=${this._addLabel}
+                aria-label=${this._addLabel}
+                @click=${this._addCard}
+              >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${mdiPlus}></path></svg>
-                ${this.hass!.localize('ui.panel.lovelace.editor.edit_card.add') || 'Add card'}
+                <span>${this._addLabel}</span>
               </button>
+              ${this._canReset
+                ? html`
+                    <button
+                      type="button"
+                      class="action reset"
+                      title="Arrange the cards automatically on this screen size"
+                      @click=${this._resetLayout}
+                    >
+                      ${this.hass!.localize('ui.common.reset') || 'Reset'}
+                    </button>
+                  `
+                : ''}
               <button
                 type="button"
                 class=${classMap({
                   action: true,
                   save: true,
-                  unsaved: this._unsaved,
+                  unsaved: Object.keys(this._edits).length > 0,
                 })}
                 @click=${this._saveView}
               >
@@ -192,13 +215,13 @@ export class GridView extends LitElement {
     }
 
     const oldLovelace = changedProperties.get('lovelace') as any | undefined;
+    let discarded = false;
 
     if (changedProperties.has('lovelace')) {
-      if (this.lovelace?.editMode && !oldLovelace?.editMode) {
-        this._layoutEdit = this._layout;
-      } else if (!this.lovelace?.editMode && oldLovelace?.editMode) {
-        this._layoutEdit = undefined;
-        this._unsaved = false;
+      if (!this.lovelace?.editMode && oldLovelace?.editMode) {
+        // Show the saved layout again when the changes are not saved
+        discarded = Object.keys(this._edits).length > 0;
+        this._edits = {};
       }
     }
 
@@ -208,7 +231,7 @@ export class GridView extends LitElement {
       changedProperties.has('cards') ||
       changedProperties.has('_columns')
     ) {
-      this._createLayout();
+      this._createLayout(discarded);
     }
   }
 
@@ -234,8 +257,32 @@ export class GridView extends LitElement {
     this.lovelace.saveConfig(replaceView(this.lovelace!.config, this.index!, newConfig));
   }
 
+  private get _addLabel(): string {
+    return this.hass!.localize('ui.panel.lovelace.editor.edit_card.add') || 'Add card';
+  }
+
+  // The layout for wide screens, all other screens are arranged automatically from this one
+  private get _mainLayout(): GridItem[] {
+    return (this._config as any)?.layout || [];
+  }
+
+  // Smaller screens never change the main layout. Without a main layout there is nothing to protect.
+  private get _hasOwnLayout(): boolean {
+    return this._columns! < MAX_COLUMNS && this._mainLayout.some(item => Number.isFinite(item.posX));
+  }
+
+  // The layout that is saved for this screen size only
+  private get _ownLayout(): GridItem[] | undefined {
+    return this._hasOwnLayout ? (this._config as any)?.layouts?.[this._columns!] : undefined;
+  }
+
+  private get _canReset(): boolean {
+    const edit = this._edits[this._columns!];
+    return this._hasOwnLayout && edit !== null && Boolean(edit || this._ownLayout);
+  }
+
   // Create the layout in the order of the cards. Items are matched by key, the order of the saved layout can differ.
-  private async _createLayout(): Promise<void> {
+  private async _createLayout(force = false): Promise<void> {
     this._createColumnsIteration++;
     const iteration = this._createColumnsIteration;
 
@@ -252,10 +299,13 @@ export class GridView extends LitElement {
       return;
     }
 
+    const columns = this._columns!;
+    const edit = this.lovelace?.editMode ? this._edits[columns] : undefined;
+    const ownLayout = edit || (edit === undefined && this._ownLayout) || undefined;
     const layouts: any[][] = [
-      (this.lovelace?.editMode && this._layoutEdit) || [],
-      (this._config as any)?.layout || [],
-      this._layout || [],
+      ownLayout || [],
+      this._mainLayout,
+      (this._layoutColumns === columns && this._layout) || [],
     ];
     const newLayout: any[] = [];
 
@@ -265,6 +315,11 @@ export class GridView extends LitElement {
 
       for (const layout of layouts) {
         item = item || layout.find(layoutItem => layoutItem.key === key);
+      }
+
+      if (item && ownLayout && this._hasOwnLayout && !ownLayout.includes(item)) {
+        // This card is newer than the layout of this screen size, its position is for a wider screen
+        item = { width: Math.min(item.width, columns), height: item.height, key };
       }
 
       if (!item) {
@@ -283,9 +338,10 @@ export class GridView extends LitElement {
       newLayout.push(item);
     }
 
-    if (JSON.stringify(newLayout) !== JSON.stringify(this._layout)) {
+    if (force || JSON.stringify(newLayout) !== JSON.stringify(this._layout)) {
       this._layout = newLayout;
     }
+    this._layoutColumns = columns;
 
     this._createCards();
   }
@@ -319,33 +375,81 @@ export class GridView extends LitElement {
   }
 
   private _saveLayout(ev: CustomEvent): void {
-    this._layoutEdit = ev.detail.layout;
+    const columns = this._columns!;
+    const layout: GridItem[] = ev.detail.layout;
+    const saved = this._hasOwnLayout ? this._ownLayout : this._mainLayout;
 
     // The event is also fired when a card is dropped where it was
-    const saved: any[] = (this._config as any)?.layout || [];
-    this._unsaved = ev.detail.layout.some(item => {
-      const savedItem = saved.find(layoutItem => layoutItem.key === item.key);
-      return !savedItem || ['width', 'height', 'posX', 'posY'].some(prop => savedItem[prop] !== item[prop]);
-    });
+    const changed =
+      !saved ||
+      layout.some(item => {
+        const savedItem = saved.find(layoutItem => layoutItem.key === item.key);
+        return !savedItem || ['width', 'height', 'posX', 'posY'].some(prop => savedItem[prop] !== item[prop]);
+      });
+
+    const edits = { ...this._edits };
+    delete edits[columns];
+    this._edits = changed ? { ...edits, [columns]: layout } : edits;
+  }
+
+  private _resetLayout(): void {
+    const edits = { ...this._edits };
+    delete edits[this._columns!];
+    // There is only something to save when this screen size has a saved layout
+    this._edits = this._ownLayout ? { ...edits, [this._columns!]: null } : edits;
+    this._createLayout(true);
   }
 
   private async _saveView(): Promise<void> {
-    // Items that are not moved keep their layout, there are no edits when the view is opened in edit mode
-    const layout = (this._layout || (this._config as any)?.layout)?.map(
-      item => this._layoutEdit?.find(editItem => editItem.key === item.key) || item,
-    );
+    const viewConf: any = { ...this._config };
+    const layouts = { ...viewConf.layouts };
+    const edits = this._edits;
 
-    if (!layout) {
-      return;
+    if (this._hasOwnLayout) {
+      if (!Object.keys(edits).length) {
+        return;
+      }
+    } else {
+      // Items that are not moved keep their layout, there are no edits when the view is opened in edit mode
+      const edit = edits[this._columns!];
+      viewConf.layout = (this._layout || viewConf.layout)?.map(
+        item => edit?.find(editItem => editItem.key === item.key) || item,
+      );
+
+      if (!viewConf.layout) {
+        return;
+      }
     }
 
-    const viewConf: any = {
-      ...this._config,
-      layout,
-    };
+    Object.keys(edits).forEach(key => {
+      const columns = Number(key);
+      const edit = edits[columns];
+
+      if (columns === this._columns && !this._hasOwnLayout) {
+        return;
+      }
+
+      if (!edit) {
+        delete layouts[columns];
+      } else if (columns === MAX_COLUMNS) {
+        viewConf.layout = edit;
+      } else {
+        layouts[columns] = edit;
+      }
+    });
+
+    delete viewConf.layouts;
+
+    if (Object.keys(layouts).length) {
+      viewConf.layouts = layouts;
+    }
 
     await this.lovelace?.saveConfig(replaceView(this.lovelace!.config, this.index!, viewConf));
-    this._unsaved = false;
+
+    // Keep what is changed while saving
+    if (this._edits === edits) {
+      this._edits = {};
+    }
   }
 
   private _itemRenderer = (key: string): TemplateResult => {
@@ -445,6 +549,21 @@ export class GridView extends LitElement {
         font-weight: 500;
         white-space: nowrap;
         cursor: pointer;
+      }
+
+      /* Three buttons, there is no room for the label on a phone */
+      @media (max-width: 599px) {
+        .compact .add span {
+          display: none;
+        }
+
+        .compact .add svg {
+          margin-inline: -4px;
+        }
+      }
+
+      .reset {
+        margin-inline-start: auto;
       }
 
       .action svg {

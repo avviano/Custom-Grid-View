@@ -10,7 +10,8 @@
 A drag and drop view for Home Assistant dashboards.
 
 * Drag cards to any place in the grid and change their size
-* One layout for desktop, tablet and phone
+* Arrange your cards once, tablets and phones get a matching layout automatically
+* Not happy with the automatic layout? Save a separate one for your phone or tablet
 * Saved in your dashboard, no extra integration needed
 
 Based on [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom-Grid-View) by Zack Barett, which was archived in December 2022. Until version 0.0.7 this project had the same name. Your existing `custom:grid-dnd` dashboards keep working.
@@ -20,6 +21,11 @@ Based on [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom-Grid-Vie
 * [Update from the original version](#update-from-the-original-version)
 * [Use the view](#use-the-view)
 * [Known issues](#known-issues)
+
+## Changes in 0.0.9
+
+* Saving on a phone or tablet no longer replaces your layout for wide screens. Each screen size can have its own layout
+* **Reset** brings back the automatic layout on a phone or tablet
 
 ## Changes in 0.0.8
 
@@ -71,7 +77,7 @@ Home Assistant 2026.10 and older have no Marketplace. Use the manual installatio
 1. Download `grid-view.js` from the [latest release](https://github.com/avviano/drag-grid/releases/latest).
 2. Copy the file to the `www` folder in your Home Assistant configuration folder. If you had to create the `www` folder, restart Home Assistant.
 3. Go to **Settings** > **Dashboards**, open the three dots menu, and select **Resources**.
-4. Add the resource `/local/grid-view.js?v=0.0.8` with the type **JavaScript module**.
+4. Add the resource `/local/grid-view.js?v=0.0.9` with the type **JavaScript module**.
 5. Reload your browser.
 
 ### Resources in YAML
@@ -81,13 +87,13 @@ If you manage your dashboard resources in YAML, add the resource yourself:
 ```yaml
 resources:
   # Installed with the Marketplace
-  - url: /local/community/drag-grid/grid-view.js?v=0.0.8
+  - url: /local/community/drag-grid/grid-view.js?v=0.0.9
     type: module
 ```
 
-For a manual installation, use `/local/grid-view.js?v=0.0.8`.
+For a manual installation, use `/local/grid-view.js?v=0.0.9`.
 
-Did you install version 0.0.7 or older with the Marketplace? Then the folder keeps its old name, use `/local/community/Custom-Grid-View/grid-view.js?v=0.0.8`.
+Did you install version 0.0.7 or older with the Marketplace? Then the folder keeps its old name, use `/local/community/Custom-Grid-View/grid-view.js?v=0.0.9`.
 
 ## Get updates
 
@@ -126,7 +132,7 @@ You can switch to the Marketplace or replace the file.
 **Replace the file**
 
 1. Download `grid-view.js` from the [latest release](https://github.com/avviano/drag-grid/releases/latest) and overwrite the file in your `www` folder.
-2. Change the resource to `/local/grid-view.js?v=0.0.8`. Without a new address, browsers can keep the old file for weeks.
+2. Change the resource to `/local/grid-view.js?v=0.0.9`. Without a new address, browsers can keep the old file for weeks.
 3. Reload your browser.
 
 ### After the update
@@ -160,12 +166,20 @@ cards: []
 
 ### Arrange cards
 
-1. Open the dashboard in a window that is at least 1200 pixels wide. If you save on a smaller screen, the smaller layout replaces your saved layout.
+1. Open the dashboard in a window that is at least 1200 pixels wide. This is your main layout, all smaller screens are arranged from it.
 2. Select **Edit dashboard**.
 3. Drag cards to move them. Drag the lower-right corner of a card to change its size.
 4. Select **Save Layout** in the upper-right corner of the view, then **Done**. The button pulses as long as you have changes that are not saved.
 
-The view adds a `layout` with the positions to your view, and a `layout` with a key to every card. Keep these entries when you edit the YAML, otherwise cards lose their place.
+### Phones and tablets
+
+You do not have to do anything, smaller screens are arranged automatically. If you want a different order there, edit the dashboard on that device and save the layout. It is used for this screen size only, your main layout stays as it is.
+
+* **Reset** goes back to the automatic layout. Select **Save Layout** afterwards to keep it.
+* Cards that you add later are placed at the bottom of a layout that you saved for a phone or tablet.
+* A phone in portrait and in landscape are two screen sizes, each can have its own layout.
+
+The view adds a `layout` with the positions to your view, `layouts` if you saved one for a smaller screen, and a `layout` with a key to every card. Keep these entries when you edit the YAML, otherwise cards lose their place.
 
 ## Known issues
 

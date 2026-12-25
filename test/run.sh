@@ -12,3 +12,4 @@ python3 test_screens.py candidate.js
 python3 test_save.py candidate.js 8
 python3 test_drag.py candidate.js 25
 python3 test_again.py candidate.js 12
+python3 test_sizes.py candidate.js 6
