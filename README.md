@@ -27,6 +27,7 @@ Based on [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom-Grid-Vie
 * **Convert to Drag Grid**: a card that makes a copy of an existing page, so you do not have to build it again. It also duplicates pages that already use Drag Grid
 * **Settings > Dashboards > Add dashboard** has an entry for Drag Grid. Start with an empty page, or with a copy of a dashboard
 * The bar with **Save Layout** has another shade of grey as long as you have changes that are not saved. This replaces the pulsing button
+* The buttons in the bar have the same shape as the buttons of Home Assistant
 * Badges at the top of the page are no longer as wide as the page
 * A card that you copy and paste on the same page no longer hides the original
 
