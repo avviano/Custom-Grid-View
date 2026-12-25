@@ -2,10 +2,8 @@
 <picture><!-- ha-marketplace:exclude-start -->
 <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.png">
 <source media="(prefers-color-scheme: light)" srcset="images/logo-light.png">
-<!-- ha-marketplace:exclude-end --><img src="images/logo-neutral.png" alt="Drag Grid" width="360"></picture>
+<!-- ha-marketplace:exclude-end --><img src="images/logo-neutral.png" alt="Drag Grid. Arrange once. Fits every screen." width="360"></picture>
 </h1>
-
-<p align="center">Arrange once. Fits every screen.</p>
 
 A drag and drop view for Home Assistant dashboards.
 
@@ -13,6 +11,8 @@ A drag and drop view for Home Assistant dashboards.
 * Arrange your cards once, tablets and phones get a matching layout automatically
 * Not happy with the automatic layout? Save a separate one for your phone or tablet
 * Saved in your dashboard, no extra integration needed
+
+<br>
 
 ![Cards are moved and resized with the mouse, then the layout is saved](images/demo.gif)
 
