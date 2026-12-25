@@ -15,11 +15,11 @@ import {
 export const GRID_TYPE = 'custom:grid-dnd';
 export const CONVERTER_TYPE = 'custom:drag-grid-converter';
 
-// The widths that the cards are measured at, for each number of columns
+// The widths that the cards are measured at, for each number of columns. Narrow, so that texts have enough room
 const SCREENS: Array<[number, number]> = [
-  [2, 380],
-  [6, 740],
-  [9, 1000],
+  [2, 360],
+  [6, 640],
+  [9, 840],
 ];
 const GRID_GAP = 8;
 const GRID_ROW = 40;
