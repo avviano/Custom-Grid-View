@@ -24,6 +24,10 @@ Based on [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom-Grid-Vie
 * [Use the view](#use-the-view)
 * [Known issues](#known-issues)
 
+## Changes in 0.1.1
+
+* Pictures in the readme show how the view works. The view itself is the same as in 0.1.0
+
 ## Changes in 0.1.0
 
 * **Convert to Drag Grid**: a card that makes a copy of an existing page, so you do not have to build it again. It also duplicates pages that already use Drag Grid
@@ -88,7 +92,7 @@ Home Assistant 2026.10 and older have no Marketplace. Use the manual installatio
 1. Download `grid-view.js` from the [latest release](https://github.com/avviano/drag-grid/releases/latest).
 2. Copy the file to the `www` folder in your Home Assistant configuration folder. If you had to create the `www` folder, restart Home Assistant.
 3. Go to **Settings** > **Dashboards**, open the three dots menu, and select **Resources**.
-4. Add the resource `/local/grid-view.js?v=0.1.0` with the type **JavaScript module**.
+4. Add the resource `/local/grid-view.js?v=0.1.1` with the type **JavaScript module**.
 5. Reload your browser.
 
 ### Resources in YAML
@@ -98,13 +102,13 @@ If you manage your dashboard resources in YAML, add the resource yourself:
 ```yaml
 resources:
   # Installed with the Marketplace
-  - url: /local/community/drag-grid/grid-view.js?v=0.1.0
+  - url: /local/community/drag-grid/grid-view.js?v=0.1.1
     type: module
 ```
 
-For a manual installation, use `/local/grid-view.js?v=0.1.0`.
+For a manual installation, use `/local/grid-view.js?v=0.1.1`.
 
-Did you install version 0.0.7 or older with the Marketplace? Then the folder keeps its old name, use `/local/community/Custom-Grid-View/grid-view.js?v=0.1.0`.
+Did you install version 0.0.7 or older with the Marketplace? Then the folder keeps its old name, use `/local/community/Custom-Grid-View/grid-view.js?v=0.1.1`.
 
 ## Get updates
 
@@ -143,7 +147,7 @@ You can switch to the Marketplace or replace the file.
 **Replace the file**
 
 1. Download `grid-view.js` from the [latest release](https://github.com/avviano/drag-grid/releases/latest) and overwrite the file in your `www` folder.
-2. Change the resource to `/local/grid-view.js?v=0.1.0`. Without a new address, browsers can keep the old file for weeks.
+2. Change the resource to `/local/grid-view.js?v=0.1.1`. Without a new address, browsers can keep the old file for weeks.
 3. Reload your browser.
 
 ### After the update
