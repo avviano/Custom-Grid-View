@@ -543,13 +543,15 @@ export class GridView extends LitElement {
         left: 0;
         z-index: -1;
         border-radius: inherit;
-        background: var(--primary-color);
+        /* A lighter shade of the header that Home Assistant shows in edit mode */
+        background: linear-gradient(rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.15)),
+          var(--app-header-edit-background-color, #455a64);
         opacity: 0;
         transition: opacity 0.3s;
       }
 
       .toolbar.changed::before {
-        opacity: 0.45;
+        opacity: 1;
       }
 
       /* Keep the buttons visible, except on low screens like a phone in landscape */
@@ -590,6 +592,11 @@ export class GridView extends LitElement {
         font-weight: 500;
         white-space: nowrap;
         cursor: pointer;
+        transition: color 0.3s;
+      }
+
+      .changed .action {
+        color: var(--app-header-edit-text-color, #fff);
       }
 
       /* Three buttons, there is no room for the label on a phone */
@@ -630,7 +637,7 @@ export class GridView extends LitElement {
 
       @keyframes breathe {
         50% {
-          color: var(--secondary-text-color);
+          opacity: 0.6;
         }
       }
 
