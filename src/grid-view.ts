@@ -378,7 +378,8 @@ export class GridView extends LitElement {
       }
 
       lit-grid-layout {
-        --placeholder-background-color: var(--accent-color);
+        --placeholder-background-color: var(--secondary-text-color);
+        --placeholder-background-opacity: 0.3;
         --resize-handle-size: 32px;
       }
 
@@ -423,7 +424,7 @@ export class GridView extends LitElement {
       .save {
         height: 36px;
         padding: 0 16px;
-        border: 1px solid currentColor;
+        border: 2px solid currentColor;
         border-radius: 8px;
         background: transparent;
         color: var(--primary-text-color);
