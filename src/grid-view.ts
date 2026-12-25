@@ -79,6 +79,8 @@ export class GridView extends LitElement {
     [key: string]: LovelaceCard | any;
   } = {};
 
+  @internalProperty() private _unsaved = false;
+
   private _config?: LovelaceViewConfig;
 
   private _layoutEdit?: Array<{
@@ -107,7 +109,16 @@ export class GridView extends LitElement {
       ${this.lovelace.editMode
         ? html`
             <div class="toolbar">
-              <mwc-button @click=${this._saveView} raised>Save Layout</mwc-button>
+              <button
+                type="button"
+                class=${classMap({
+                  save: true,
+                  unsaved: this._unsaved,
+                })}
+                @click=${this._saveView}
+              >
+                Save Layout
+              </button>
             </div>
           `
         : ''}
@@ -181,6 +192,7 @@ export class GridView extends LitElement {
         this._layoutEdit = this._layout;
       } else if (!this.lovelace?.editMode && oldLovelace?.editMode) {
         this._layoutEdit = undefined;
+        this._unsaved = false;
       }
     }
 
@@ -302,6 +314,13 @@ export class GridView extends LitElement {
 
   private _saveLayout(ev: CustomEvent): void {
     this._layoutEdit = ev.detail.layout;
+
+    // The event is also fired when a card is dropped where it was
+    const saved: any[] = (this._config as any)?.layout || [];
+    this._unsaved = ev.detail.layout.some(item => {
+      const savedItem = saved.find(layoutItem => layoutItem.key === item.key);
+      return !savedItem || ['width', 'height', 'posX', 'posY'].some(prop => savedItem[prop] !== item[prop]);
+    });
   }
 
   private async _saveView(): Promise<void> {
@@ -320,6 +339,7 @@ export class GridView extends LitElement {
     };
 
     await this.lovelace?.saveConfig(replaceView(this.lovelace!.config, this.index!, viewConf));
+    this._unsaved = false;
   }
 
   private _itemRenderer = (key: string): TemplateResult => {
@@ -386,7 +406,50 @@ export class GridView extends LitElement {
         background-color: var(--divider-color);
         border-bottom-left-radius: var(--ha-card-border-radius, 4px);
         border-bottom-right-radius: var(--ha-card-border-radius, 4px);
-        padding: 8px;
+        /* Ends below the Done button, the menu of the dashboard is next to it */
+        padding: 8px 56px 8px 8px;
+        padding-inline: 8px 56px;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .save {
+        height: 36px;
+        padding: 0 16px;
+        border: 1px solid currentColor;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--primary-text-color);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .save:hover {
+        background: var(--divider-color);
+      }
+
+      .save:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+      }
+
+      .save.unsaved {
+        animation: breathe 2.4s ease-in-out infinite;
+      }
+
+      @keyframes breathe {
+        50% {
+          color: var(--secondary-text-color);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .save.unsaved {
+          animation: none;
+        }
       }
     `;
   }
